@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · ಪದ ಪ್ರಕಾಶನ</title>
+<style>
+  :root{--bg:#F6F2E8;--card:#FCF8EE;--ink:#1E3A2F;--soft:#574A44;--line:#D5C096;--accent:#1E3A2F;--accent-d:#132A20;--gold:#A87F2D;--ok:#2E7D32;--err:#B3261E}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Kannada",sans-serif;line-height:1.6;padding:16px}
+  .wrap{max-width:640px;margin:0 auto}
+  h1{font-size:1.5rem;margin:6px 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+  label{display:block;font-weight:700;margin:14px 0 6px}
+  label:first-child{margin-top:0}
+  input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font-size:1rem;font-family:inherit;background:#fff;color:var(--ink)}
+  textarea{line-height:1.8;min-height:180px;resize:vertical}
+  textarea.short{min-height:84px}
+  .row{display:flex;gap:10px}
+  .row>div{flex:1}
+  button{width:100%;padding:14px;border:0;border-radius:12px;font-size:1.05rem;font-weight:700;cursor:pointer}
+  .pub{background:var(--accent);color:#fff}
+  .pub:active{background:var(--accent-d)}
+  .pub:disabled{background:#B9A98F;cursor:not-allowed}
+  .small-btn{width:auto;padding:9px 16px;font-size:.95rem;background:#EFE6D2;color:var(--ink);border:1px solid var(--line)}
+  #status{margin-top:12px;font-size:.95rem;white-space:pre-line}
+  #status.err{color:var(--err)}
+  #status.ok{color:var(--ok)}
+  #status.info{color:var(--soft)}
+  .small{font-size:.88rem;color:var(--soft)}
+  .pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.85rem;font-weight:700}
+  .pill.ok{background:#E6F2E6;color:var(--ok)}
+  .pill.no{background:#FBE9E7;color:var(--err)}
+  a{color:var(--accent-d)}
+  .tabs{display:flex;gap:8px;margin-bottom:14px}
+  .tab{flex:1;padding:12px 6px;border:1.5px solid var(--line);border-radius:12px;background:#EFE6D2;color:var(--ink);font-size:1rem;font-weight:700;cursor:pointer}
+  .tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Admin · ಪದ ಪ್ರಕಾಶನ</h1>
+
+  <div class="card">
+    <h2 style="font-size:1.1rem;margin:0">GitHub Token <span id="tokenState" class="pill no">ಸೇವ್ ಆಗಿಲ್ಲ</span></h2>
+    <label>GitHub Personal Access Token</label>
+    <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
+    <div style="height:10px"></div>
+    <button id="saveToken" class="small-btn">Token Save ಮಾಡಿ</button>
+    <button id="clearToken" class="small-btn">Token ಅಳಿಸಿ</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab active" data-tab="book">ಪುಸ್ತಕ</button>
+    <button type="button" class="tab" data-tab="writing">ಬರಹ</button>
+    <button type="button" class="tab" data-tab="quote">Quote</button>
+  </div>
+
+  <div class="card" id="pane-book">
+    <label>ಶೀರ್ಷಿಕೆ</label>
+    <input id="bkTitle" type="text" placeholder="ಉದಾ: ಅನಾಮಧೇಯ ಗೀರುಗಳು">
+    <label>ಲೇಖಕ</label>
+    <input id="bkAuthor" type="text" placeholder="ಉದಾ: ಅವಿಜ್ಞಾನಿ">
+    <label>URL ಹೆಸರು (slug)</label>
+    <input id="bkSlug" type="text" placeholder="ಉದಾ: hosapustaka" autocomplete="off">
+    <div class="row">
+      <div>
+        <label>ಬೆಲೆ (₹)</label>
+        <input id="bkPrice" type="number" min="1" placeholder="108">
+      </div>
+      <div>
+        <label>MRP (₹)</label>
+        <input id="bkMrp" type="number" min="1" placeholder="120">
+      </div>
+    </div>
+    <label>ವಿವರಣೆ</label>
+    <textarea id="bkDesc" class="short" placeholder="ಪುಸ್ತಕದ ಬಗ್ಗೆ 2–3 ಸಾಲು"></textarea>
+    <label>Cover Photo</label>
+    <input id="bkPhoto" type="file" accept="image/*">
+    <div id="bkPhotoPreview" style="margin-top:10px"></div>
+    <label>ಖರೀದಿ link</label>
+    <input id="bkBuy" type="text" placeholder="https://…" autocomplete="off">
+    <div style="height:14px"></div>
+    <button id="publishBook" class="pub">ಪುಸ್ತಕ Publish — GitHub ಗೆ ಕಳಿಸಿ</button>
+  </div>
+
+  <div class="card" id="pane-writing" hidden>
+    <label>ಶೀರ್ಷಿಕೆ</label>
+    <input id="wrTitle" type="text" placeholder="ಉದಾ: ಬದುಕಿಗೆ ರಂಗು">
+    <label>ಲೇಖಕ</label>
+    <input id="wrAuthor" type="text" placeholder="ಉದಾ: ಅವಿಜ್ಞಾನಿ">
+    <label>URL ಹೆಸರು (slug)</label>
+    <input id="wrSlug" type="text" placeholder="ಉದಾ: hosabaraha" autocomplete="off">
+    <div class="row">
+      <div>
+        <label>ವಿಧ</label>
+        <select id="wrKind">
+          <option>ಕವಿತೆ</option><option>ಪ್ರಬಂಧ</option><option>ಕಥೆ</option>
+        </select>
+      </div>
+      <div>
+        <label>ಅಥವಾ ನಿಮ್ಮದೇ ವಿಧ</label>
+        <input id="wrKindCustom" type="text" placeholder="ಉದಾ: ಲೇಖನ">
+      </div>
+    </div>
+    <label>ಬರಹ</label>
+    <textarea id="wrBody" placeholder="ಮೊದಲ ಸಾಲು&#10;ಎರಡನೇ ಸಾಲು&#10;&#10;ಹೊಸ stanza"></textarea>
+    <div style="height:14px"></div>
+    <button id="publishWriting" class="pub">ಬರಹ Publish — GitHub ಗೆ ಕಳಿಸಿ</button>
+  </div>
+
+  <div class="card" id="pane-quote" hidden>
+    <label>Quote</label>
+    <textarea id="qtText" placeholder="ಕೋಟ್ ಬರೆಯಿರಿ"></textarea>
+    <label>ಲೇಖಕ / ಮೂಲ</label>
+    <input id="qtAuthor" type="text" placeholder="ಉದಾ: ಅವಿಜ್ಞಾನಿ">
+    <label>ಹಿನ್ನೆಲೆ Photo</label>
+    <input id="qtPhoto" type="file" accept="image/*">
+    <div id="qtPhotoPreview" style="margin-top:10px"></div>
+    <div style="height:14px"></div>
+    <button id="publishQuote" class="pub">Quote Publish — GitHub ಗೆ ಕಳಿಸಿ</button>
+  </div>
+
+  <div id="status"></div>
+  <p id="liveLink" class="small"></p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const statusEl = $('status');
+const API = 'https://api.github.com/repos/avigyani/Pada-prakashana/contents/';
+const TOKEN_KEY = 'padaprakashana_admin_token';
+const LIVE = 'https://avigyani.github.io/Pada-prakashana/';
+
+function getToken(){ return localStorage.getItem(TOKEN_KEY) || ''; }
+function refreshTokenState(){
+  const has = !!getToken();
+  const el = $('tokenState');
+  el.textContent = has ? 'ಸೇವ್ ಆಗಿದೆ' : 'ಸೇವ್ ಆಗಿಲ್ಲ';
+  el.className = 'pill ' + (has ? 'ok' : 'no');
+  if(has) $('token').value = '';
+}
+function setStatus(msg, cls){
+  statusEl.className = cls || '';
+  statusEl.textContent = msg;
+}
+function yearNow(){
+  const d = new Date(Date.now() + (330 + new Date().getTimezoneOffset())*60000);
+  return d.getFullYear();
+}
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escAttr(s){ return esc(s).replace(/"/g,'&quot;'); }
+function b64utf8(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin);
+}
+function b64decode(b64){
+  return new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g,'')), c => c.charCodeAt(0)));
+}
+function validSlug(s){ return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s); }
+// Replace once; fail loudly if the anchor is missing or appears twice.
+function replaceOnce(text, anchor, replacement, what){
+  const first = text.indexOf(anchor);
+  if(first === -1) throw new Error(what + ' — site format ಅರ್ಥವಾಗಲಿಲ್ಲ (' + anchor.slice(0,40) + '…)');
+  if(text.indexOf(anchor, first + 1) !== -1) throw new Error(what + ' — site ನಲ್ಲಿ ಒಂದೇ ರೀತಿಯ ಜಾಗ ಎರಡು ಬಾರಿ ಸಿಕ್ಕಿತು');
+  return text.slice(0, first) + replacement + text.slice(first + anchor.length);
+}
+// Insert before the FIRST occurrence (for lists where several identical placeholders exist).
+function insertBeforeFirst(text, anchor, insertion, what){
+  const i = text.indexOf(anchor);
+  if(i === -1) throw new Error(what + ' — site format ಅರ್ಥವಾಗಲಿಲ್ಲ (' + anchor.slice(0,40) + '…)');
+  return text.slice(0, i) + insertion + text.slice(i);
+}
+// Resize a picked photo (max 1200px on the long side, JPEG 0.85); returns base64 JPEG (no data: prefix).
+function resizePhoto(file){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const MAX = 1200;
+      let w = img.naturalWidth, h = img.naturalHeight;
+      if(w > MAX || h > MAX){
+        const s = Math.min(MAX / w, MAX / h);
+        w = Math.round(w * s); h = Math.round(h * s);
+      }
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      const dataUrl = cv.toDataURL('image/jpeg', 0.85);
+      resolve(dataUrl.split(',')[1]);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('photo ಓದಲು ಆಗಲಿಲ್ಲ')); };
+    img.src = url;
+  });
+}
+function loadImageFile(file){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('photo ಓದಲು ಆಗಲಿಲ್ಲ')); };
+    img.src = url;
+  });
+}
+// Render a quote as a 1080x1080 JPEG (text on Faber green, or over the picked photo).
+function renderQuoteImage(text, author, bgImg){
+  const S = 1080;
+  const cv = document.createElement('canvas');
+  cv.width = S; cv.height = S;
+  const ctx = cv.getContext('2d');
+  if(bgImg){
+    const iw = bgImg.naturalWidth, ih = bgImg.naturalHeight;
+    const s = Math.max(S / iw, S / ih);
+    const dw = iw * s, dh = ih * s;
+    ctx.drawImage(bgImg, (S - dw) / 2, (S - dh) / 2, dw, dh);
+    ctx.fillStyle = 'rgba(18,38,28,0.62)';
+    ctx.fillRect(0, 0, S, S);
+  } else {
+    const g = ctx.createLinearGradient(0, 0, 0, S);
+    g.addColorStop(0, '#1E3A2F'); g.addColorStop(1, '#2A4A3C');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+  }
+  ctx.strokeStyle = 'rgba(201,162,39,0.9)'; ctx.lineWidth = 5;
+  ctx.strokeRect(34, 34, S - 68, S - 68);
+  const maxW = 860;
+  function wrap(size){
+    ctx.font = '700 ' + size + 'px "Noto Sans Kannada", system-ui, sans-serif';
+    const lines = [];
+    text.split('\n').forEach(par => {
+      const words = par.split(/\s+/).filter(Boolean);
+      let cur = '';
+      words.forEach(w => {
+        const t = cur ? cur + ' ' + w : w;
+        if(ctx.measureText(t).width <= maxW || !cur) cur = t;
+        else { lines.push(cur); cur = w; }
+      });
+      if(cur) lines.push(cur);
+    });
+    return lines;
+  }
+  let size = 76, lines = wrap(size);
+  while(lines.length > 9 && size > 40){ size -= 4; lines = wrap(size); }
+  ctx.font = '700 ' + size + 'px "Noto Sans Kannada", system-ui, sans-serif';
+  ctx.fillStyle = '#F8F1EA';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const lh = Math.round(size * 1.5);
+  const totalH = lines.length * lh + (author ? 96 : 0);
+  let y = (S - totalH) / 2 + lh / 2;
+  lines.forEach(l => { ctx.fillText(l, S / 2, y); y += lh; });
+  if(author){
+    ctx.font = '600 40px "Noto Sans Kannada", system-ui, sans-serif';
+    ctx.fillStyle = '#D9C08A';
+    ctx.fillText('— ' + author, S / 2, y + 30);
+  }
+  return cv.toDataURL('image/jpeg', 0.88).split(',')[1];
+}
+async function gh(path, method, body, token){
+  const res = await fetch(API + path, {
+    method,
+    headers: {
+      'Authorization': 'Bearer ' + token,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  let data = null;
+  try { data = await res.json(); } catch(e){}
+  return {ok: res.ok, status: res.status, data};
+}
+async function getIndex(token){
+  const r = await gh('index.html', 'GET', null, token);
+  if(!r.ok) throw new Error('index.html ಓದಲು ಆಗಲಿಲ್ಲ (' + r.status + ')');
+  return {text: b64decode(r.data.content), sha: r.data.sha};
+}
+async function putIndex(token, text, sha, message){
+  const r = await gh('index.html', 'PUT', {message, content: b64utf8(text), sha, branch: 'main'}, token);
+  if(!r.ok) throw new Error('GitHub error ' + r.status + ': ' + ((r.data && r.data.message) || 'update ಆಗಲಿಲ್ಲ'));
+}
+function failToken(err){
+  setStatus('ತೊಂದರೆ: ' + err.message, 'err');
+  if(/401|403|Bad credentials/.test(err.message)){
+    setStatus('ತೊಂದರೆ: ' + err.message + '\nToken ತಪ್ಪಾಗಿರಬಹುದು ಅಥವಾ ಅದಕ್ಕೆ permission ಇಲ್ಲ. Token ಮತ್ತೆ check ಮಾಡಿ (Contents → Read and write, repo Pada-prakashana).', 'err');
+  }
+}
+
+// ---------- Tabs ----------
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+    ['book','writing','quote'].forEach(k => { $('pane-' + k).hidden = (k !== btn.getAttribute('data-tab')); });
+  });
+});
+
+// ---------- Token ----------
+$('saveToken').addEventListener('click', () => {
+  const t = $('token').value.trim();
+  if(!t){ setStatus('Token paste ಮಾಡಿ, ನಂತರ Save ಒತ್ತಿ.', 'err'); return; }
+  localStorage.setItem(TOKEN_KEY, t);
+  $('token').value = '';
+  refreshTokenState();
+  setStatus('Token save ಆಯ್ತು.', 'ok');
+});
+$('clearToken').addEventListener('click', () => {
+  localStorage.removeItem(TOKEN_KEY);
+  refreshTokenState();
+  setStatus('Token ಅಳಿಸಲಾಗಿದೆ.', 'info');
+});
+refreshTokenState();
+
+// ---------- Photo previews ----------
+let bkPhotoFile = null, qtPhotoFile = null;
+$('bkPhoto').addEventListener('change', () => {
+  const f = $('bkPhoto').files[0];
+  bkPhotoFile = f || null;
+  const pv = $('bkPhotoPreview');
+  if(!f){ pv.innerHTML = ''; return; }
+  pv.innerHTML = '<img src="' + URL.createObjectURL(f) + '" alt="cover preview" style="max-width:100%;border-radius:10px;border:1px solid var(--line)">';
+});
+$('qtPhoto').addEventListener('change', () => {
+  const f = $('qtPhoto').files[0];
+  qtPhotoFile = f || null;
+  const pv = $('qtPhotoPreview');
+  if(!f){ pv.innerHTML = ''; return; }
+  pv.innerHTML = '<img src="' + URL.createObjectURL(f) + '" alt="background preview" style="max-width:100%;border-radius:10px;border:1px solid var(--line)">';
+});
+
+// ---------- Publish: Book ----------
+$('publishBook').addEventListener('click', async () => {
+  const token = getToken();
+  if(!token){ setStatus('ಮೊದಲು GitHub Token save ಮಾಡಿ (ಮೇಲಿನ box).', 'err'); return; }
+  const title = $('bkTitle').value.trim();
+  const author = $('bkAuthor').value.trim();
+  const slug = $('bkSlug').value.trim().toLowerCase();
+  const price = $('bkPrice').value.trim();
+  const mrp = $('bkMrp').value.trim();
+  const desc = $('bkDesc').value.replace(/\r\n/g,'\n').trim();
+  const buy = $('bkBuy').value.trim();
+  if(!title || !author || !slug || !price || !mrp || !desc){ setStatus('ಶೀರ್ಷಿಕೆ, ಲೇಖಕ, slug, ಬೆಲೆ, MRP, ವಿವರಣೆ — ಎಲ್ಲವೂ ಬೇಕು.', 'err'); return; }
+  if(!validSlug(slug)){ setStatus('slug ಸರಿಯಿಲ್ಲ — English ಅಕ್ಷರಗಳು, ಸಂಖ್ಯೆ, hyphen ಮಾತ್ರ (ಉದಾ: hosapustaka).', 'err'); return; }
+  if(!bkPhotoFile){ setStatus('Cover Photo ಆರಿಸಿ.', 'err'); return; }
+  const btn = $('publishBook');
+  btn.disabled = true;
+  $('liveLink').textContent = '';
+  try{
+    setStatus('1/4 · index.html ಓದುತ್ತಿದ್ದೇನೆ…', 'info');
+    const idx = await getIndex(token);
+    let html = idx.text;
+    if(html.indexOf("'book/" + slug + "'") !== -1) throw new Error('ಈ slug ಈಗಾಗಲೇ ಇದೆ! ಬೇರೆ slug ಬಳಸಿ.');
+    const year = yearNow();
+    const coverPath = 'assets/book-' + slug + '.jpg';
+
+    setStatus('2/4 · Cover upload ಮಾಡುತ್ತಿದ್ದೇನೆ…', 'info');
+    const imgB64 = await resizePhoto(bkPhotoFile);
+    const imgPut = await gh(coverPath, 'PUT', {message: 'Admin: cover for book ' + slug, content: imgB64, branch: 'main'}, token);
+    if(!imgPut.ok) throw new Error('Cover upload ಆಗಲಿಲ್ಲ (' + imgPut.status + ': ' + ((imgPut.data && imgPut.data.message) || '') + ')');
+
+    setStatus('3/4 · GitHub ಗೆ update ಕಳಿಸುತ್ತಿದ್ದೇನೆ…', 'info');
+    const card =
+      '            <article class="book-card" data-status="published" data-nav="#/book/' + slug + '" role="link" tabindex="0" aria-label="' + escAttr(title) + ' — ಪುಸ್ತಕದ ಪುಟ ತೆರೆಯಿರಿ">\n' +
+      '              <div class="coverbox">\n' +
+      '                <img src="' + coverPath + '" alt="‘' + escAttr(title) + '’ ಮುಖಪುಟ" width="640" height="933" loading="lazy" />\n' +
+      '              </div>\n' +
+      '              <span class="badge">ಪ್ರಕಟಿತ · ' + year + '</span>\n' +
+      '              <h3>' + esc(title) + '</h3>\n' +
+      '              <p class="by">— ' + esc(author) + '</p>\n' +
+      '              <p class="meta">' + esc(desc) + '</p>\n' +
+      '              <div class="bprice">\n' +
+      '                <span class="now">₹' + esc(price) + '</span>\n' +
+      '                <span class="mrp">MRP <s>₹' + esc(mrp) + '</s></span>\n' +
+      '              </div>\n' +
+      '              <a class="card-link" href="#/book/' + slug + '">ಪುಸ್ತಕದ ಪುಟ ತೆರೆಯಿರಿ →</a>\n' +
+      '            </article>\n';
+    html = insertBeforeFirst(html, '            <article class="book-card" data-status="soon"', card, 'ಪುಸ್ತಕದ ಪಟ್ಟಿ');
+
+    const buyBtn = buy ? '\n                <a class="btn on-light" href="' + escAttr(buy) + '" target="_blank" rel="noopener" style="background:linear-gradient(180deg,#FFFFFF,#E9E2CC);color:var(--green-deep)">ಖರೀದಿಸಿ</a>' : '';
+    const detail =
+      '      <!-- ============ PAGE: BOOK DETAIL — ' + title.toUpperCase() + ' ============ -->\n' +
+      '      <div class="page" data-page="book-' + slug + '">\n' +
+      '        <section class="block wrap page-top">\n' +
+      '          <a class="back-link" href="#/books">← ಪುಸ್ತಕಗಳಿಗೆ ಹಿಂತಿರುಗಿ</a>\n' +
+      '          <div class="detail-grid">\n' +
+      '            <div class="d-cover">\n' +
+      '              <img src="' + coverPath + '" alt="‘' + escAttr(title) + '’ ಪುಸ್ತಕದ ಮುಖಪುಟ — ' + escAttr(author) + '" width="640" height="933" />\n' +
+      '            </div>\n' +
+      '            <div>\n' +
+      '              <span class="badge">ಪ್ರಕಟಿತ · ' + year + '</span>\n' +
+      '              <h2>' + esc(title) + '</h2>\n' +
+      '              <p class="d-by">— ' + esc(author) + '</p>\n' +
+      '              <p class="d-desc">' + esc(desc) + '</p>\n' +
+      '              <div class="price-row">\n' +
+      '                <span class="price-now">₹' + esc(price) + '</span>\n' +
+      '                <span class="price-mrp">MRP <s>₹' + esc(mrp) + '</s></span>\n' +
+      '              </div>\n' +
+      '              <div class="hero-cta" style="justify-content:flex-start">\n' +
+      '                <a class="btn on-light" href="#/contact">ಪುಸ್ತಕಕ್ಕಾಗಿ ಸಂಪರ್ಕಿಸಿ</a>' + buyBtn + '\n' +
+      '              </div>\n' +
+      '              <aside class="fact-panel" aria-label="ಪುಸ್ತಕದ ವಿವರಗಳು">\n' +
+      '                <h3>ವಿವರಗಳು</h3>\n' +
+      '                <dl>\n' +
+      '                  <div class="frow"><dt>ಶೀರ್ಷಿಕೆ</dt><dd>' + esc(title) + '</dd></div>\n' +
+      '                  <div class="frow"><dt>ಲೇಖಕ</dt><dd>' + esc(author) + '</dd></div>\n' +
+      '                  <div class="frow"><dt>ಪ್ರಕಾಶಕ</dt><dd>ಪದ ಪ್ರಕಾಶನ · ' + year + '</dd></div>\n' +
+      '                  <div class="frow"><dt>ಬೆಲೆ</dt><dd>₹' + esc(price) + ' (MRP ₹' + esc(mrp) + ')</dd></div>\n' +
+      '                </dl>\n' +
+      '              </aside>\n' +
+      '            </div>\n' +
+      '          </div>\n' +
+      '        </section>\n' +
+      '      </div>\n\n';
+    html = replaceOnce(html, '      <!-- ============ PAGE: WRITINGS ============ -->', detail + '      <!-- ============ PAGE: WRITINGS ============ -->', 'ಪುಸ್ತಕದ ಪುಟ');
+
+    html = replaceOnce(html, "          'book/coming-soon': 'book-soon',", "          'book/coming-soon': 'book-soon',\n          'book/" + slug + "': 'book-" + slug + "',", 'routes');
+    html = replaceOnce(html, "          'book-soon': 'ಮುಂಬರುವ ಪುಸ್ತಕ · Coming Soon — ಪದ ಪ್ರಕಾಶನ',", "          'book-soon': 'ಮುಂಬರುವ ಪುಸ್ತಕ · Coming Soon — ಪದ ಪ್ರಕಾಶನ',\n          'book-" + slug + "': '" + title + " — " + author + " · ಪದ ಪ್ರಕಾಶನ',", 'titles');
+    html = replaceOnce(html, "'book-soon': 'books',", "'book-soon': 'books', 'book-" + slug + "': 'books',", 'navFor');
+    html = replaceOnce(html, "'book-soon': '#3E2C14',", "'book-soon': '#3E2C14', 'book-" + slug + "': '#47101D',", 'themeColors');
+
+    await putIndex(token, html, idx.sha, 'Admin: add book ' + slug + ' — ' + title);
+    setStatus('4/4 · ಮುಗಿತು! ಪುಸ್ತಕ live ಆಗುತ್ತಿದೆ.', 'ok');
+    $('liveLink').innerHTML = 'ಪುಸ್ತಕದ link (1–2 ನಿಮಿಷದಲ್ಲಿ ತೆರೆಯುತ್ತೆ): <a href="' + LIVE + '#/book/' + slug + '" target="_blank" rel="noopener">' + LIVE + '#/book/' + slug + '</a>';
+  }catch(err){ failToken(err); }
+  finally{ btn.disabled = false; }
+});
+
+// ---------- Publish: Writing ----------
+$('publishWriting').addEventListener('click', async () => {
+  const token = getToken();
+  if(!token){ setStatus('ಮೊದಲು GitHub Token save ಮಾಡಿ (ಮೇಲಿನ box).', 'err'); return; }
+  const title = $('wrTitle').value.trim();
+  const author = $('wrAuthor').value.trim();
+  const slug = $('wrSlug').value.trim().toLowerCase();
+  const kind = $('wrKindCustom').value.trim() || $('wrKind').value;
+  const body = $('wrBody').value.replace(/\r\n/g,'\n').trim();
+  if(!title || !author || !slug || !body){ setStatus('ಶೀರ್ಷಿಕೆ, ಲೇಖಕ, slug, ಬರಹ — ಎಲ್ಲವೂ ಬೇಕು.', 'err'); return; }
+  if(!validSlug(slug)){ setStatus('slug ಸರಿಯಿಲ್ಲ — English ಅಕ್ಷರಗಳು, ಸಂಖ್ಯೆ, hyphen ಮಾತ್ರ (ಉದಾ: hosabaraha).', 'err'); return; }
+  const btn = $('publishWriting');
+  btn.disabled = true;
+  $('liveLink').textContent = '';
+  try{
+    setStatus('1/3 · index.html ಓದುತ್ತಿದ್ದೇನೆ…', 'info');
+    const idx = await getIndex(token);
+    let html = idx.text;
+    if(html.indexOf("'writing/" + slug + "'") !== -1) throw new Error('ಈ slug ಈಗಾಗಲೇ ಇದೆ! ಬೇರೆ slug ಬಳಸಿ.');
+
+    setStatus('2/3 · GitHub ಗೆ update ಕಳಿಸುತ್ತಿದ್ದೇನೆ…', 'info');
+    const firstLines = body.split('\n').map(l=>l.trim()).filter(l=>l).slice(0,4).join('\n');
+    const card =
+      '            <a class="writing-card" href="#/writing/' + slug + '">\n' +
+      '              <p class="kind">' + esc(kind) + '</p>\n' +
+      '              <h3>' + esc(title) + '</h3>\n' +
+      '              <p class="byline">— ' + esc(author) + '</p>\n' +
+      '              <p class="excerpt">' + esc(firstLines) + '…</p>\n' +
+      '              <span class="hc-go">ಪೂರ್ಣ ಬರಹ ಓದಿ →</span>\n' +
+      '            </a>\n';
+    html = insertBeforeFirst(html, '            <a class="writing-card soon-card"', card, 'ಬರಹಗಳ ಪಟ್ಟಿ');
+
+    const stanzas = body.split(/\n\s*\n/).map(s=>s.trim()).filter(s=>s);
+    const stanzaHtml = stanzas.map(s => '            <p class="stanza">' + s.split('\n').map(l=>esc(l.trim())).join('\n') + '</p>').join('\n\n');
+    const detail =
+      '      <!-- ============ PAGE: WRITING — ' + title.toUpperCase() + ' ============ -->\n' +
+      '      <div class="page" data-page="writing-' + slug + '">\n' +
+      '        <section class="block wrap page-top">\n' +
+      '          <a class="back-link" href="#/writings">← ಬರಹಗಳಿಗೆ ಹಿಂತಿರುಗಿ</a>\n' +
+      '          <article class="poem-full">\n' +
+      '            <p class="kind">' + esc(kind) + '</p>\n' +
+      '            <h2>' + esc(title) + '</h2>\n' +
+      '            <p class="byline">— ' + esc(author) + '</p>\n\n' +
+      stanzaHtml + '\n\n' +
+      '            <p class="sign">— ' + esc(author) + '</p>\n' +
+      '          </article>\n' +
+      '          <div class="hero-cta" style="justify-content:flex-start;margin-top:26px">\n' +
+      '            <a class="btn on-light" href="#/comments">ಈ ಬರಹದ ಬಗ್ಗೆ ಅಭಿಪ್ರಾಯ ಬರೆಯಿರಿ</a>\n' +
+      '            <a class="btn on-light" href="#/books" style="background:linear-gradient(180deg,#FFFFFF,#E9E2CC);color:var(--green-deep)">ಪುಸ್ತಕಗಳು ನೋಡಿ</a>\n' +
+      '          </div>\n' +
+      '        </section>\n' +
+      '      </div>\n\n';
+    html = replaceOnce(html, '      <!-- ============ PAGE: ABOUT ============ -->', detail + '      <!-- ============ PAGE: ABOUT ============ -->', 'ಬರಹದ ಪುಟ');
+
+    html = replaceOnce(html, "          'writing/badukige-rangu': 'writing-rangu',", "          'writing/badukige-rangu': 'writing-rangu',\n          'writing/" + slug + "': 'writing-" + slug + "',", 'routes');
+    html = replaceOnce(html, "          'writing-rangu': 'ಬದುಕಿಗೆ ರಂಗು — ಅವಿಜ್ಞಾನಿ · ಪದ ಪ್ರಕಾಶನ',", "          'writing-rangu': 'ಬದುಕಿಗೆ ರಂಗು — ಅವಿಜ್ಞಾನಿ · ಪದ ಪ್ರಕಾಶನ',\n          'writing-" + slug + "': '" + title + " — " + author + " · ಪದ ಪ್ರಕಾಶನ',", 'titles');
+    html = replaceOnce(html, "'writing-rangu': 'writings',", "'writing-rangu': 'writings', 'writing-" + slug + "': 'writings',", 'navFor');
+    html = replaceOnce(html, "'writing-rangu': '#381631',", "'writing-rangu': '#381631', 'writing-" + slug + "': '#083232',", 'themeColors');
+
+    await putIndex(token, html, idx.sha, 'Admin: add writing ' + slug + ' — ' + title);
+    setStatus('3/3 · ಮುಗಿತು! ಬರಹ live ಆಗುತ್ತಿದೆ.', 'ok');
+    $('liveLink').innerHTML = 'ಬರಹದ link (1–2 ನಿಮಿಷದಲ್ಲಿ ತೆರೆಯುತ್ತೆ): <a href="' + LIVE + '#/writing/' + slug + '" target="_blank" rel="noopener">' + LIVE + '#/writing/' + slug + '</a>';
+  }catch(err){ failToken(err); }
+  finally{ btn.disabled = false; }
+});
+
+// ---------- Publish: Quote ----------
+$('publishQuote').addEventListener('click', async () => {
+  const token = getToken();
+  if(!token){ setStatus('ಮೊದಲು GitHub Token save ಮಾಡಿ (ಮೇಲಿನ box).', 'err'); return; }
+  const text = $('qtText').value.replace(/\r\n/g,'\n').trim();
+  const author = $('qtAuthor').value.trim();
+  if(!text){ setStatus('Quote ಬರೆಯಿರಿ.', 'err'); return; }
+  const btn = $('publishQuote');
+  btn.disabled = true;
+  $('liveLink').textContent = '';
+  try{
+    setStatus('1/4 · index.html ಓದುತ್ತಿದ್ದೇನೆ…', 'info');
+    const idx = await getIndex(token);
+    let html = idx.text;
+    let maxN = 0;
+    const re = /assets\/quotes\/quote-(\d+)\.jpg/g;
+    let m;
+    while((m = re.exec(html)) !== null){ maxN = Math.max(maxN, parseInt(m[1], 10)); }
+    const nn = String(maxN + 1).padStart(2, '0');
+    const imgPath = 'assets/quotes/quote-' + nn + '.jpg';
+
+    setStatus('2/4 · Quote ಚಿತ್ರ ಮಾಡಿ upload ಮಾಡುತ್ತಿದ್ದೇನೆ…', 'info');
+    let bgImg = null;
+    if(qtPhotoFile) bgImg = await loadImageFile(qtPhotoFile);
+    const imgB64 = renderQuoteImage(text, author, bgImg);
+    const imgPut = await gh(imgPath, 'PUT', {message: 'Admin: quote image ' + nn, content: imgB64, branch: 'main'}, token);
+    if(!imgPut.ok) throw new Error('Quote ಚಿತ್ರ upload ಆಗಲಿಲ್ಲ (' + imgPut.status + ': ' + ((imgPut.data && imgPut.data.message) || '') + ')');
+
+    setStatus('3/4 · GitHub ಗೆ update ಕಳಿಸುತ್ತಿದ್ದೇನೆ…', 'info');
+    const n = maxN + 1;
+    const btnHtml = '            <button type="button" class="quote-card" aria-label="ಕನ್ನಡ ಕೋಟ್ ಚಿತ್ರ ' + n + ' — ದೊಡ್ಡದಾಗಿ ನೋಡಿ"><img src="' + imgPath + '" alt="ಪದ ಪ್ರಕಾಶನ ಕನ್ನಡ ಕೋಟ್ ಚಿತ್ರ ' + n + '" width="1080" height="1080" loading="lazy" /></button>\n';
+    const qre = /<button type="button" class="quote-card".*?<\/button>/g;
+    let qm, qlast = null;
+    while((qm = qre.exec(html)) !== null){ qlast = qm; }
+    if(!qlast) throw new Error('quotes ಪಟ್ಟಿ ಸಿಗಲಿಲ್ಲ — site format ಅರ್ಥವಾಗಲಿಲ್ಲ');
+    const end = qlast.index + qlast[0].length;
+    html = html.slice(0, end) + '\n' + btnHtml + html.slice(end);
+
+    await putIndex(token, html, idx.sha, 'Admin: add quote ' + nn);
+    setStatus('4/4 · ಮುಗಿತು! Quote live ಆಗುತ್ತಿದೆ.', 'ok');
+    $('liveLink').innerHTML = 'Quotes ಪುಟ (1–2 ನಿಮಿಷದಲ್ಲಿ ತೆರೆಯುತ್ತೆ): <a href="' + LIVE + '#/quotes" target="_blank" rel="noopener">' + LIVE + '#/quotes</a>';
+  }catch(err){ failToken(err); }
+  finally{ btn.disabled = false; }
+});
+</script>
+</body>
+</html>
